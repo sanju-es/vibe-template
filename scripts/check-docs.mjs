@@ -7,7 +7,7 @@
  *   node scripts/check-docs.mjs --strict    exit non-zero on a must finding
  *   node scripts/check-docs.mjs --json      machine-readable report
  *
- * Checks E-01 to E-13 of docs/DOC-STANDARD.md §10. No dependency, no write.
+ * Checks E-01 to E-14 of docs/DOC-STANDARD.md §10. No dependency, no write.
  *
  * Scope: every `.md` under `docs/**` plus the root files registered in §7.1.
  * Any other root document is never opened.
@@ -108,6 +108,7 @@ const H1_RULES = [
   [/^WORKFLOW\.md$/, /^# WORKFLOW\.md — way of working$/],
   [/^DECISIONS\.md$/, /^# DECISIONS\.md$/],
   [/^ARCHITECTURE\.md$/, /^# ARCHITECTURE\.md$/],
+  [/^design-system\.md$/, /^# DESIGN-SYSTEM\.md$/],
   [/^api-contract\.md$/, /^# .+ API contract — v\d+\.\d+$/],
   [/^SECURITY-BACKLOG\.md$/, /^# SECURITY-BACKLOG\.md$/],
   [/^DOCUMENTATION-BACKLOG\.md$/, /^# DOCUMENTATION-BACKLOG\.md$/],
@@ -217,6 +218,12 @@ for (const file of governed) {
       }
       if (cells.some((c) => c.trim() === '')) push(f, i + 1, 'T-02', 'must', 'empty cell; write — instead')
     })
+  }
+
+  // E-14 — the design system stays compact.
+  if (base(f) === 'design-system.md') {
+    const count = lines.length - (lines[lines.length - 1] === '' ? 1 : 0)
+    if (count > 100) push(f, 101, 'F-06', 'must', `the design system has ${count} lines; the limit is 100`)
   }
 
   // E-09 and E-01 — link form and resolution.

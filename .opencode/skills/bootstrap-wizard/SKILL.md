@@ -12,16 +12,35 @@ of the starting point, and audits the result before handing over.
 Run the stages in order. Never skip a confirmation. Never write project files in
 the interview stage.
 
-## Stage 0 — preconditions (silent)
+## Stage 0 — preconditions
 
 1. Read `.opencode/bootstrap/state.json`. If `status` is not `pending`, stop and
    say initialization already completed.
-2. Read `AGENTS.md`, the bootstrap gate section, `PROJECT_STATE.md`, `docs/WORKFLOW.md` and
+2. Check the local prerequisites. Run `node scripts/check-prerequisites.mjs`.
+   - If the shell reports that `node` is not found, treat Node.js as missing.
+   - If a required tool is missing, stop and ask `instalar` / `manual` / `cancelar`.
+     On `instalar`, run the command for the platform, re-run the check and, if the
+     current shell cannot see the new tool, ask the owner to reopen OpenCode. Never
+     continue with a missing required tool.
+   - Python and npm are optional at this point; the visual stage checks Python again
+     before it runs.
+3. Check the published version. Run `node scripts/check-template-version.mjs`.
+   - Exit 2 (source unreachable or no published tag): report one line and continue.
+   - Update available: show local and remote and ask `actualizar` / `continuar` /
+     `cancelar`.
+     - `actualizar`: run `node scripts/update-template.mjs --to <tag> --yes`, write
+       the handover line and stop. The update is the last tool interaction of the run:
+       it replaces the bootstrap agent. The next run starts in the new version.
+     - `continuar`: proceed and record the version in the final report.
+     - `cancelar`: stop.
+   - The update refuses when `state.json` is not `pending` or when the folder
+     carries a Git history.
+4. Read `AGENTS.md`, the bootstrap gate section, `PROJECT_STATE.md`, `docs/WORKFLOW.md` and
    `docs/DOC-STANDARD.md`. Do not read module backlogs.
-3. Check the current directory name. If it still carries the name of the
+5. Check the current directory name. If it still carries the name of the
    starting point, warn the owner once: the folder name is part of the delivered
    project and is not renamed from inside the session.
-4. Do not run `git` yet.
+6. Do not run `git` in the project yet.
 
 ## Stage 1 — interview
 
@@ -101,32 +120,103 @@ Write the answers to `.opencode/bootstrap/state.json` under `plan`, as one objec
 per block, and show a summary of at most twelve lines: name, type, stack,
 modules, generated agents and skills, purge terms given, whether the tracker is
 downloaded and, when a remote was chosen, the commit identity and the remote URL.
+The summary also says whether the visual module will run and that the security
+catalogue will be reviewed; the conditional outcomes are recorded under
+`plan.design` and `plan.security`.
 
 Ask one question: `confirm`, or the corrections. Write nothing else until the
 owner answers `confirm`.
 
-## Stage 3 — scaffold
+## Stage 3 — UI/UX design freeze (conditional)
+
+Run this stage only when the project has an interface (type 1 or 3, or a frontend
+framework other than `none`) and `docs/design-system.md` does not exist. If the
+file exists, skip to Stage 4 and use it.
+
+1. Check Python 3.x and npm/npx. If either is missing, stop and offer to install
+   it; never invent the visual system and never skip the module silently.
+2. Load the `ui-ux-pro-max-skill` (`nextlevelbuilder/ui-ux-pro-max-skill`)
+   temporarily. Install it in a temporary location or in
+   `.opencode/skills/ui-ux-pro-max/`; never add it to `opencode.json`; remove it
+   after the freeze.
+3. Analyse the project domain and the first module. Generate five complete visual
+   systems: name, tone, full HEX palette (background, surface, primary, accent,
+   text, success, warning, danger, info, border, muted) and a heading/body type
+   pair. If the interface needs a dark theme, define both themes. Each proposal
+   states the contrast for body text and interface elements.
+4. Build `.tmp-ui-preview.html` in the repository root: one self-contained file,
+   inline CSS and JavaScript, five tabs or toggles, and a representative mockup
+   with navbar, cards, primary and secondary buttons (default, hover, focus,
+   disabled), a form (label, input, select, error, helper), status badges and the
+   real type hierarchy. Fonts may use a Google Fonts link with a system fallback.
+   Do not use project assets or a build step.
+5. Tell the owner the local path and ask them to open it in the browser. Wait for
+   the choice; there is no default.
+6. On the choice: delete `.tmp-ui-preview.html` and verify it is gone; remove the
+   temporary skill install; write `docs/design-system.md` at or under 100 lines
+   following the `design-system.md` skeleton of `docs/DOC-STANDARD.md` §7.1. The
+   colour table uses `Token` · `Theme` · `Hex` · `Use`; the type table uses `Role`
+   · `Family` · `Size / weight / line height`.
+7. Record the choice under `plan.design`. If a CSS variables or Tailwind file
+   already exists, write the tokens there. On a clean initialization there is no
+   source file: the tokens stay in `docs/design-system.md` and the first frontend
+   module materializes them; do not create source code. The scaffold writes the
+   links in `PROJECT_STATE.md` §5 and `ARCHITECTURE.md` §6, the route row in
+   `AGENTS.md` §3 and the decision in `DECISIONS.md`.
+8. Record the freeze: `docs/design-system.md` is the only visual source; the skill
+   is never loaded again unless the owner requests a visual change.
+
+## Stage 4 — security skill selection
+
+Run this stage after the stack and architecture are closed, before the scaffold.
+
+1. Read only the catalogue index of `RedHatProductSecurity/prodsec-skills`:
+   `module/AGENTS.md` and/or `docs/skills-index.md`. Do not read the 138 skill
+   bodies. Prioritise `secure_development` and `security_testing` for the chosen
+   stack.
+2. Cross the real project surface (public APIs, authentication/JWT, database,
+   containers, secrets/environment, CI/CD, LLMs/MCP, file ingestion, payments)
+   with the catalogue. Ask for any missing surface; never invent it.
+3. Propose three or four concrete skills in a short table: skill name, why it
+   applies, and the validation it contributes before deployment. Wait for the
+   owner's confirmation; the owner may select a subset or none.
+4. Install only the selected skills in `.opencode/skills/prodsec-<skill-id>/`,
+   with `SKILL.md` and the required `reference/` files. Keep the `name`,
+   `description`, `license` and `origin` fields. Record the source repository and
+   the pinned commit under `plan.security`; the scaffold writes the decision.
+5. The scaffold wires the gate: `AGENTS.md` §2 and §3; `docs/WORKFLOW.md` §5;
+   block H of `.opencode/agents/quality-gate.md`; the line in
+   `.opencode/agents/security-auditor.md` when it is kept; the third-party notice.
+   When no skill is selected, the scaffold removes block H and the gate lines.
+6. The selection is recorded under `plan.security`; the scaffold writes the
+   decision and does not claim the gate is exercised. The first run's evidence
+   goes to the module `CHANGELOG.md` and an accepted gap to
+   `SECURITY-BACKLOG.md`.
+
+## Stage 5 — scaffold
 
 Replace the placeholder content. Keep the structure and the rule identifiers of
 the included documentation standard; write facts, never invented ones.
 
 | Target | Action |
 |---|---|
-| `PROJECT_STATE.md` | Rewrite §1–§9 with the answers. Keep the control comment on line 1 exactly as it is. |
-| `README.md` | Rewrite as a free-form project summary: what the project is, stack, local startup, structure and current state. No front block, no numbered slots. |
-| `AGENTS.md` | Delete the bootstrap gate section entirely and fill §2–§3 with the chosen stack, gates, languages and the commit-identity rule. |
+| `PROJECT_STATE.md` | Rewrite §1–§9 with the answers. Keep the control comment on line 1 exactly as it is. Link `docs/design-system.md` in §5 when the visual module ran. |
+| `README.md` | Rewrite as a free-form project summary: what the project is, stack, local startup, structure and current state. One line for `docs/design-system.md` and one for the selected security gate when they exist. No front block, no numbered slots, no bootstrap or version tooling. |
+| `AGENTS.md` | Delete the bootstrap gate section entirely and fill §2–§3 with the chosen stack, gates, languages, the commit-identity rule, the design freeze and the selected security gate. Remove the rows and bullets that do not apply. |
 | `opencode.json` | Remove `default_agent` and prove it with a search that returns nothing. Adjust permissions and the agent list to the generated set. |
-| `docs/ARCHITECTURE.md` | Fill §1–§10 with the layers, the coupling, the data model sketch, the conventions and the testing strategy. |
-| `docs/DECISIONS.md` | Replace the placeholder rows and record `D-01…D-NN`, dated with today, one per architectural choice, with context and reason. |
+| `docs/ARCHITECTURE.md` | Fill §1–§10 with the layers, the coupling, the data model sketch, the conventions and the testing strategy. Add one line in §6 that points to `docs/design-system.md` when it exists; never copy the tokens. |
+| `docs/design-system.md` | Keep the file written in Stage 3; do not regenerate it. Omit it when the visual module did not run. |
+| `docs/DECISIONS.md` | Replace the placeholder rows and record `D-01…D-NN`, dated with today, one per architectural choice, with context and reason. Include the visual system and the selected security skills when they exist. |
 | `docs/api-contract.md` | Set the title to `# <Project> API contract — v0.1`, the base path, the cross-cutting conventions and the error table. Keep the change history with its first row, dated the initialization date. |
-| `docs/WORKFLOW.md` | Keep the cycle chosen in block D; adjust versioning, ports and gate commands. |
-| `docs/DOC-STANDARD.md` | Set the title and remove vocabulary that the chosen stack does not use. |
+| `docs/WORKFLOW.md` | Keep the cycle chosen in block D; adjust versioning, ports and gate commands. Keep the visual wording and the §5 gate only when they apply; remove them otherwise. |
+| `docs/DOC-STANDARD.md` | Set the title and remove vocabulary that the chosen stack does not use. The design-system registry and its checks stay as the form contract. |
 | `docs/GLOSSARY.md` | Replace the seed rows with the terms of the chosen stack and domain; leave the rest for later modules. |
 | `docs/RELEASES.md` | Empty release table with `—` in `Contract`; the first row arrives with the first tag. |
 | `docs/SECURITY-BACKLOG.md` | Keep §1 and §2 as explicit absences and fill them only with facts the answers support. |
 | `docs/DOCUMENTATION-BACKLOG.md` | Empty entries table with its vocabularies. |
 | `docs/modules/00-core/` | Rewrite the scope, the `CR-NN` invariants, §9, `BACKLOG.md` and `CHANGELOG.md` for the chosen stack. |
 | `docs/modules/01-<slug>/` | Create the five files from `.opencode/bootstrap/module-templates/`, with the module name and the first module scope. |
+| `THIRD-PARTY-NOTICES.md` | Replace the selected-skills section with the selected skills, their source commit and license; remove the section when none was selected. |
 | `.env.example` | Create only if the stack has configuration; one line per variable, no secret. |
 | `.gitignore` | Adjust to the chosen stack; never remove the environment and secret entries. |
 
@@ -135,18 +225,43 @@ Then generate the project agents and skills:
 - `.opencode/agents/quality-gate.md` — compose the checklist from the blocks of
   the layers present, with the real commands of the chosen stack. Include the
   commit-identity check (`node scripts/check-identity.mjs`) in every
-  composition, whatever the layers.
+  composition, whatever the layers. Keep block H only when Stage 4 selected at
+  least one skill; otherwise omit it.
 - `.opencode/agents/security-auditor.md` — keep it only if block B has an
-  authentication surface.
+  authentication surface. Add the selected-skill line only when Stage 4 selected
+  at least one skill.
 - `.opencode/agents/docs-auditor.md` — keep as included.
 - `.opencode/skills/<layer>-conventions/SKILL.md` — one per layer present, using
   `.opencode/bootstrap/skill-recipes.md` as the outline: read first, rules,
-  verification, output.
+  verification, output. The frontend recipe reads `docs/design-system.md`; the
+  secure-coding recipe applies only the selected `prodsec-skills`.
 - Remove any generated skill whose layer does not exist.
 
 Then finish the content:
 
 - Include the versioning and artifact-language choices of block D in `D-01…D-NN`.
+- Include the visual system and the selected security skills in `D-01…D-NN` when
+  they exist; never record the five rejected proposals.
+- `docs/design-system.md`: keep it at or under 100 lines, set its `**Status:**`
+  to `approved` with the initialization date in parentheses and its
+  `**Last update:**` to the initialization date, link it from
+  `PROJECT_STATE.md` §5 and `ARCHITECTURE.md` §6, and name the UI route in
+  `AGENTS.md` §3.
+- When the visual module did not run, remove the UI route row, the §1 interface
+  step, the design-freeze bullet and the temporary-preview bullet from
+  `AGENTS.md`, and the interface wording of `docs/WORKFLOW.md` §2 and §7.
+- When at least one `prodsec-skill` was selected, write the gate in `AGENTS.md`
+  §2–§3, the `### Pre-deployment security gate` subsection of
+  `docs/WORKFLOW.md` §5, block H of `quality-gate.md`, the line in
+  `security-auditor.md` when it is kept, and the selected-skills section of
+  `THIRD-PARTY-NOTICES.md`; record the selection in `DECISIONS.md`.
+- When no `prodsec-skill` was selected, remove the security gate bullets from
+  `AGENTS.md` §2–§3, the `### Pre-deployment security gate` subsection of
+  `docs/WORKFLOW.md` §5 and block H from `quality-gate.md`.
+- The selected `prodsec-skills` stay in `.opencode/skills/prodsec-*` and are
+  listed in `THIRD-PARTY-NOTICES.md`; the rest of the catalogue is never copied.
+- `README.md` is usage information only: no prerequisites check, no version
+  check, no five proposals and no security catalogue.
 - Record the commit identity as a decision: it is configured per repository in
   `.git/config`. Never transcribe the address into `DECISIONS.md`,
   `PROJECT_STATE.md` or any other document.
@@ -168,14 +283,15 @@ Then finish the content:
   interface-only project inherits no backend, endpoint or screen wording.
 - Replace every `{{...}}` marker of the module templates; the module changelog
   never mentions the initialization.
-- In `README.md`, add one line that opens `tracker.html` in Chrome or Edge and
-  explains that it reads `PROJECT_STATE.md` and `docs/` to show the
-  documentation visually, and that it is a generated viewer never edited by hand.
+- In `README.md`, add one line that opens `tracker.html` in Chrome, Edge or any
+  modern browser and explains that it reads `PROJECT_STATE.md` and `docs/` to show
+  the documentation visually, and that it is a generated viewer never edited by
+  hand.
 
 Do not create source code, packages, containers or test files: the first module
 delivers them after its own approved proposal.
 
-## Stage 4 — purge
+## Stage 6 — purge
 
 Remove the starting point, in this order:
 
@@ -185,14 +301,17 @@ Remove the starting point, in this order:
    a foreign author, a foreign host or a foreign module.
 3. Every reference to an identifier, tag, port, account or path that the answers
    did not produce.
-4. `.opencode/bootstrap/module-templates/` once the module folders exist.
-5. Do not delete the audit tooling yet.
-6. No governed document links to the project summary, and the summary opens with
+4. `.tmp-ui-preview.html`, the temporary `.opencode/skills/ui-ux-pro-max/`
+   install and `assets/tracker.jpg` when the project summary does not use it.
+   Verify the first two are gone.
+5. `.opencode/bootstrap/module-templates/` once the module folders exist.
+6. Do not delete the audit tooling yet.
+7. No governed document links to the project summary, and the summary opens with
    `<!-- Not a project source: outside the documentation standard. Agents: do not use this file as evidence. -->`.
-7. No delivered document describes the initialization as a future event or names
+8. No delivered document describes the initialization as a future event or names
    it as the origin of the files.
 
-## Stage 5 — automatic second pass
+## Stage 7 — automatic second pass
 
 This stage is not optional and is not delegated to the owner.
 
@@ -204,16 +323,20 @@ This stage is not optional and is not delegated to the owner.
    and `tracker.html`. Zero matches is the only acceptable result.
 4. `grep -rn "2026-11-16"` excluding `.git` and `tracker.html`. The only
    matches are the rows of `docs/DOC-STANDARD.md` §13.
-5. Launch the `docs-auditor` subagent with the input `all`. It reads every
+5. The `docs-auditor` also covers `docs/design-system.md`; `E-14` checks its
+   length. The selected `prodsec-skills` are third-party content: the provenance
+   check skips `.opencode/skills/prodsec-*` and `THIRD-PARTY-NOTICES.md` records
+   their licenses.
+6. Launch the `docs-auditor` subagent with the input `all`. It reads every
    `.md` and reports stale content, foreign content, contradictions,
    placeholders, orphans and rule violations. Wait for its report.
-6. Fix every blocking finding and every advisory finding that costs one edit.
+7. Fix every blocking finding and every advisory finding that costs one edit.
    Then rerun steps 1 to 4, and rerun the auditor in delta mode if the fixes
    renamed sections or touched more than two files.
-7. Read the final output of the scripts and greps and paste the counts in the
+8. Read the final output of the scripts and greps and paste the counts in the
    report. Never claim a pass without the literal output.
 
-## Stage 6 — final purge and handover
+## Stage 8 — final purge and handover
 
 1. Set `.opencode/bootstrap/state.json` to `{"format": 1, "status": "done"}`.
 
@@ -225,12 +348,15 @@ This stage is not optional and is not delegated to the owner.
    3. Delete `.opencode/bootstrap/`, `.opencode/skills/bootstrap-wizard/`,
       `.opencode/commands/inicializar-proyecto.md`,
       `.opencode/commands/initialize-project.md`,
-      `.opencode/commands/modo-editar.md`, `scripts/release-version.mjs` and
-      `scripts/sanitize-check.mjs`.
+      `.opencode/commands/modo-editar.md`, `scripts/release-version.mjs`,
+      `scripts/sanitize-check.mjs`, `scripts/check-prerequisites.mjs`,
+      `scripts/check-template-version.mjs`, `scripts/update-template.mjs` and
+      `VERSION`.
    4. Run the term scan — `grep -rniE "plantilla|template|scaffold|boilerplate" .`
-      excluding `.git`, `node_modules`, `tracker.html` and
-      `.opencode/agents/bootstrap.md` — and accept exactly two lines: the control
-      comment on line 1 of `PROJECT_STATE.md` and the `CONTROL_LINE` constant of
+      excluding `.git`, `node_modules`, `tracker.html`,
+      `.opencode/agents/bootstrap.md` and `.opencode/skills/prodsec-*` — and
+      accept exactly two lines: the control comment on line 1 of
+      `PROJECT_STATE.md` and the `CONTROL_LINE` constant of
       `scripts/check-docs.mjs`, which the gate needs to verify G-21.
    5. Delete `.opencode/agents/bootstrap.md` **last**.
 
@@ -243,9 +369,12 @@ This stage is not optional and is not delegated to the owner.
    is rejected again, stop and ask the owner to reopen the session. A follow-up
    the owner asks for in a later turn runs under the default agent, outside this
    run.
-4. If the owner chose versioning in block D, propose `git init` plus the first
-   commit with explicit paths. Never reuse a `.git` directory that came with the
-   copy. Before committing:
+4. If the owner chose versioning in block D, inspect `.git` before proposing
+   anything. If `.git` does not exist, propose `git init` plus the first commit
+   with explicit paths. If `.git` exists, do not run `git init`: verify it is an
+   empty repository (no commits) with no remote pointing to the starting point;
+   otherwise stop. Never reuse a `.git` directory that came with the copy. Before
+   committing:
 
    1. Write the identity confirmed in block D question 5 into the repository
       with `git config --local user.name "<name>"` and
@@ -267,18 +396,25 @@ This stage is not optional and is not delegated to the owner.
    project: keep the shipped file and report it.
 
 6. Report in at most fifteen lines: project name, type, stack, generated agents
-   and skills, the two script results, the term scan, the files that were removed,
-   the control comment kept, the commit identity verified, the tracker version,
-   and the next step — the analysis of module 1.
-   Include one sentence that `tracker.html` sits in the root, that Chrome or Edge
-   opens it after picking the project folder, and that it shows the documentation
-   visually without writing to it.
+   and skills, the template version used and whether an update was declined, the
+   design system and selected security gate when they exist, the two script
+   results, the term scan, the files that were removed, the control comment kept,
+   the commit identity verified, the tracker version, and the next step — the
+   analysis of module 1.
+   Include one sentence that `tracker.html` sits in the root, that Chrome, Edge or
+   any modern browser opens it after picking the project folder, and that it shows
+   the documentation visually without writing to it.
 
 ## Stop conditions
 
-Stop and ask the owner when: an answer contradicts a previous one; the chosen
-stack has no skill recipe and the owner must describe the conventions; a file
-named in stage 3 does not exist; a script reports a blocking finding that the
-available information cannot fix; the identity check reports a commit that is
-not the agreed one; or the folder still carries the name of the starting point
-and the owner has not acknowledged it.
+Stop and ask the owner when: an answer contradicts a previous one; a required
+prerequisite is missing and the owner does not install it; the local version
+cannot be determined, the update fails, or the owner accepts the update (stop
+after it); the chosen stack has no skill recipe and the owner must describe the
+conventions; a file named in Stage 5 does not exist; Python or npm is missing
+before Stage 3 and the owner does not install it; the owner does not choose a
+visual proposal; the `prodsec-skills` catalogue is unreachable or the owner does
+not confirm the skills; a script reports a blocking finding that the available
+information cannot fix; the identity check reports a commit that is not the agreed
+one; the folder still carries the name of the starting point and the owner has not
+acknowledged it; or the folder carries a foreign `.git` at Stage 8.

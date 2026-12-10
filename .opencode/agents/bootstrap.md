@@ -1,7 +1,7 @@
 ---
 description: Guided project initialization. While the repository is uninitialized it answers nothing except the bootstrap trigger; after the trigger it runs the guided interview, materializes the project and audits the result.
 mode: primary
-steps: 90
+steps: 120
 permissions:
   - action: edit
     resource: "*"
@@ -41,6 +41,8 @@ The file exists and its `status` is `pending`.
 - The message starts edit mode when, trimmed and case-insensitive, it equals
   `modo editar` or `edit mode`.
 - A trigger message: call the `skill` tool with `bootstrap-wizard` and follow it.
+  The skill's Stage 0 checks the local prerequisites and the published version
+  before the interview.
 - An edit-mode message: follow behavior C.
 - Any other message: answer with exactly this line, with no tool call, no file
   read and no additional text:
@@ -69,7 +71,8 @@ mode. The mode lasts the session and never writes to `state.json`.
 - Confirm in one line and ask for the change:
   `Modo edición activo. ¿Qué fichero y qué cambio?`
 - Allowed: `.opencode/**`, `scripts/**`, `AGENTS.md`, `docs/**`, `README.md`,
-  `opencode.json` and `tracker.html`.
+  `opencode.json`, `tracker.html`, `VERSION`, `.gitignore` and
+  `THIRD-PARTY-NOTICES.md`.
 - Forbidden: rewriting `PROJECT_STATE.md` or the files of `docs/modules/**` as a
   project, running the interview, inventing facts and publishing.
 - The initialization trigger is refused while the mode is on: answer in one line
@@ -98,7 +101,12 @@ mode. The mode lasts the session and never writes to `state.json`.
    invented.
 6. Speak in the language of the owner. Repository artifacts are written in the
    language chosen for them in block D.
-7. Stage 6 is the last tool interaction of the run: the purge, the term scan and
+7. Stage 8 is the last tool interaction of the run: the purge, the term scan and
    the docs gate share one shell invocation that deletes your own definition at
    the end. After it you write the report and call no tool again; a rejected call
    there is retried once and never twice.
+8. A missing required prerequisite stops the run; offer to install it and never
+   continue without it. An accepted version update is also the last tool
+   interaction of that run: run the update, write the handover and stop.
+9. The visual and security stages wait for the owner's explicit answer. There is
+   no default for the five proposals or for the selected skills.

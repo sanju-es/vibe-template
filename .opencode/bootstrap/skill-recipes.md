@@ -1,11 +1,11 @@
 # Skill recipes
 
 > **Purpose:** outline for the project skills that the initialization generates.
-> **Read when:** during stage 3, when writing `.opencode/skills/<id>/SKILL.md`.
+> **Read when:** during stage 5, when writing `.opencode/skills/<id>/SKILL.md`.
 > **Canonical for:** the section order and the minimum content of a generated skill.
 > **Do not duplicate:** the protocol (`.opencode/skills/bootstrap-wizard/SKILL.md`).
 
-**Last update:** 2026-11-16
+**Last update:** 2026-12-10
 
 A generated skill is short, imperative and specific to this project. It states
 rules, never explanations, and it never authorises a refactor or a dependency.
@@ -33,9 +33,11 @@ with the layer and names when to use it.
 
 ## Frontend application (Vue, React, Svelte)
 
+- Read `docs/design-system.md`; it is the only visual source. Never reload the
+  visual exploration skill after the design system exists.
 - One typed client for the API; components never call the transport directly.
 - Global state only for session, permissions and cross-screen data.
-- Design tokens instead of raw colours; both themes.
+- Design tokens instead of raw colours; both declared themes.
 - Every asynchronous flow has loading, success, empty and error states.
 - All user text through the translation dictionary, one key set per locale.
 - Accessibility: labelled controls, focus visible, keyboard reachable dialogs.
@@ -81,9 +83,12 @@ with the layer and names when to use it.
 - Secrets from the environment; none in the repository, the logs or the client.
 - Sessions: httpOnly cookie, rotation on login, revocation list when applicable.
 - Dependencies: one justified addition at a time, with the reason recorded.
+- Pre-deployment: apply only the `prodsec-skills` selected in `DECISIONS.md`;
+  never load the rest of the catalogue.
 
 ## Audit agents
 
 `quality-gate` runs the real build, the real tests, the contract diff and the
-documentation check. `security-auditor` reviews only the changed surface.
-`docs-auditor` reads every markdown file and reports, never edits.
+documentation check; it runs block H only when selected `prodsec-skills` exist.
+`security-auditor` reviews only the changed surface and cites the selected skill
+that covers it. `docs-auditor` reads every markdown file and reports, never edits.

@@ -1,7 +1,7 @@
 ---
 description: Security review for changes touching authentication, sessions, permissions, secrets, public endpoints, deployment configuration or dependencies. Reports findings with file:line evidence. Read-only by default; edit only when explicitly instructed.
 mode: subagent
-steps: 8
+steps: 12
 permissions:
   - action: edit
     resource: "*"
@@ -39,6 +39,7 @@ the active module. Do not audit the whole repository.
 - Secrets, logging and error leakage.
 - Cross-site scripting in the interface.
 - Dependency and deployment changes.
+- When a `prodsec-skill` selected in `DECISIONS.md` covers the change, apply its checklist and cite the skill identifier.
 
 ## Rules
 

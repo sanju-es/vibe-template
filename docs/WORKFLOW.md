@@ -5,7 +5,7 @@
 > **Canonical for:** the per-module cycle, the module life cycle, change management, versioning and documentation maintenance.
 > **Do not duplicate:** the form (`DOC-STANDARD.md`) and the decisions (`DECISIONS.md`).
 
-**Last update:** 2026-11-26
+**Last update:** 2026-12-10
 
 The workflow is a cycle of approved increments: nothing is implemented before a
 proposal exists and nothing is claimed without evidence.
@@ -20,9 +20,9 @@ proposal exists and nothing is claimed without evidence.
 
 ## 2. Per-module cycle
 
-1. **Analysis** — goal, screens or components, user actions, data, operations, endpoints, entities, business rules, validations, permissions, dependencies. Missing information is asked for, never invented. Approval moves the module to `Implementation proposal`.
+1. **Analysis** — goal, screens or components, user actions, data, operations, endpoints, entities, business rules, validations, permissions, dependencies. Missing information is asked for, never invented. If the module introduces the first interface and `docs/design-system.md` does not exist, the design freeze runs before the proposal: five proposals, a temporary preview, the owner's choice and a frozen `docs/design-system.md`. Approval moves the module to `Implementation proposal`.
 2. **Implementation proposal** — what is built, how it behaves, backend changes, frontend changes, database changes, reusable components and planned tests. **Approval is required** and no implementation code exists in this state.
-3. **Implementation** — backend, endpoints, UI connected to the real API, validations and the loading, success, empty and error states. Conventions and reuse are respected and other modules are not touched. Approval of the proposal moves the state to `In development`; the API contract is updated before or at the same time as the code.
+3. **Implementation** — backend, endpoints, UI connected to the real API, validations and the loading, success, empty and error states. Conventions and reuse are respected and other modules are not touched. The interface uses the tokens of `docs/design-system.md`; a new visual pattern is a change of the design system, not a module decision. Approval of the proposal moves the state to `In development`; the API contract is updated before or at the same time as the code.
 4. **Closure** — the module ends when the criteria are met and the documentation matches the code. The summary reports features, files, endpoints, database changes, tests and open problems, and the owner decides.
 
 ## 3. Module states and life cycle
@@ -50,6 +50,13 @@ proposal exists and nothing is claimed without evidence.
 - One repository, one agent session at a time. Parallel work uses separate worktrees.
 - Staging uses explicit paths; `git add -A` and `git add .` are forbidden.
 
+### Pre-deployment security gate
+
+- The gate applies the prodsec skills selected in `DECISIONS.md`; it never loads the rest of the catalogue.
+- It runs before every deployment and every release tag.
+- A blocking finding stops the release; an accepted gap becomes a `SEC-NN` entry in `SECURITY-BACKLOG.md`.
+- The evidence is recorded in the module `CHANGELOG.md`; a release row names the module it ships, and the module history carries the gate result.
+
 ## 6. Documentation honesty
 
 - Nothing is marked as implemented when it is only planned.
@@ -62,11 +69,13 @@ proposal exists and nothing is claimed without evidence.
 **When starting a session**
 
 - Read `PROJECT_STATE.md` and identify the active module; load **only** its documentation. Do not load the documentation of other modules.
+- An interface task also opens `docs/design-system.md`; it is the only shared design source.
 - A module `BACKLOG.md` is read only when reopening that module or planning its reopening.
 
 **When working on a module**
 
 - Update `MODULE.md` when the scope or the state changes, `REQUIREMENTS.md` when a requirement changes, `TECHNICAL.md` when the implementation, the API or the data model changes and `CHANGELOG.md` when a relevant change occurs.
+- An interface change reads `docs/design-system.md`; it never reloads `ui-ux-pro-max-skill` unless the owner requests a visual change, and a change of tokens is an owner decision recorded in `DECISIONS.md`.
 - Update `PROJECT_STATE.md` when the global state changes.
 - On reopening, read the module `BACKLOG.md`, triage it into the requirements and align the status header of every file of the module in the same step.
 

@@ -40,6 +40,9 @@ const SKIP_FILES = new Set([
   '.opencode/agents/bootstrap.md',
   '.opencode/commands/inicializar-proyecto.md',
   '.opencode/commands/initialize-project.md',
+  'scripts/check-prerequisites.mjs',
+  'scripts/check-template-version.mjs',
+  'scripts/update-template.mjs',
   'scripts/sanitize-check.mjs',
   // Compiled viewer: this repository's own build artifact; its strings come
   // from the source build, not from this scan.
@@ -48,6 +51,9 @@ const SKIP_FILES = new Set([
 const SKIP_PREFIXES = [
   '.opencode/bootstrap/',
   '.opencode/skills/bootstrap-wizard/',
+  // Third-party security skills selected by the initialization; their names and
+  // licenses are recorded in THIRD-PARTY-NOTICES.md.
+  '.opencode/skills/prodsec-',
 ]
 
 const EXTENSIONS = new Set([

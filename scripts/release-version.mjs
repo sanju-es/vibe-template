@@ -2,8 +2,9 @@
 /**
  * Versioned release.
  *
- * Creates an annotated tag on the current head once the checks pass, then pushes
- * the branch and that single tag. Tags are never pushed in bulk.
+ * Writes VERSION, commits it, creates an annotated tag on that commit once the
+ * checks pass, then pushes the branch and that single tag. Tags are never
+ * pushed in bulk.
  *
  * Usage:
  *   node scripts/release-version.mjs --version 2.1.0 --expect "<email>"
@@ -16,10 +17,12 @@
  */
 
 import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const REMOTE = 'github'
 const BRANCH = 'main'
 const TAG_PREFIX = 'v'
+const VERSION_FILE = 'VERSION'
 
 const args = process.argv.slice(2)
 function arg(name) {
@@ -103,36 +106,46 @@ gate('scripts/sanitize-check.mjs')
 gate('scripts/check-docs.mjs', ['--strict'])
 gate('scripts/check-identity.mjs')
 
-// 5. Next version.
+// 5. Next version and the local marker.
+const lastTag = gitOk('describe', '--tags', '--abbrev=0') ? git('describe', '--tags', '--abbrev=0') : null
+const localVersion = existsSync(VERSION_FILE) ? readFileSync(VERSION_FILE, 'utf8').trim() : null
+
+if (lastTag) {
+  const last = parseVersion(lastTag)
+  if (!last) stop(`the last tag is not a version: ${lastTag}`)
+  if (localVersion && parseVersion(localVersion)?.text !== last.text) {
+    stop(`${VERSION_FILE} (${localVersion}) does not match the last tag (${lastTag})`)
+  }
+}
+
 let next
 if (explicit) {
   next = parseVersion(explicit)
   if (!next) stop(`--version must look like 2.1.0, got "${explicit}"`)
 } else if (bump) {
   if (!['major', 'minor', 'patch'].includes(bump)) stop(`--bump must be major, minor or patch, got "${bump}"`)
-  if (!gitOk('describe', '--tags', '--abbrev=0')) {
+  if (!lastTag) {
     stop('there is no previous tag: use --version for the first release')
   }
-  const last = parseVersion(git('describe', '--tags', '--abbrev=0'))
+  const last = parseVersion(lastTag)
   if (!last) stop('the last tag is not a version')
   const [major, minor, patch] = last.parts
   next = parseVersion(
     bump === 'major' ? `${major + 1}.0.0` : bump === 'minor' ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`
   )
-  console.log(`last tag: ${TAG_PREFIX}${last.text}`)
+  console.log(`last tag: ${lastTag}`)
 }
 
 const tag = `${TAG_PREFIX}${next.text}`
 if (gitOk('rev-parse', '-q', '--verify', `refs/tags/${tag}`)) stop(`the tag ${tag} already exists`)
 
 // 6. Message: the subject of every commit since the previous tag.
-const lastTag = gitOk('describe', '--tags', '--abbrev=0') ? git('describe', '--tags', '--abbrev=0') : null
 const range = lastTag ? `${lastTag}..HEAD` : 'HEAD'
 const subjects = git('log', '--format=- %s', range).split(/\r?\n/).filter(Boolean).slice(0, 30)
 const message = [`Release ${tag}`, '', ...subjects].join('\n')
 
 console.log('')
-console.log(`tag:     ${tag} on ${head.slice(0, 8)}`)
+console.log(`version: ${VERSION_FILE} ${localVersion ?? 'absent'} -> ${next.text}`)
 console.log(`commits: ${subjects.length}`)
 
 if (dryRun) {
@@ -141,7 +154,18 @@ if (dryRun) {
   process.exit(0)
 }
 
-// 7. Tag and publish, the branch and that single tag in one push.
+// 7. Commit the marker, tag that commit and publish the branch plus the tag.
+writeFileSync(VERSION_FILE, `${next.text}\n`)
+git('add', VERSION_FILE)
+try {
+  git('commit', '-m', `Release ${tag}`)
+} catch {
+  stop('the release commit failed')
+}
+const releaseHead = git('rev-parse', 'HEAD')
+
+console.log(`tag:     ${tag} on ${releaseHead.slice(0, 8)}`)
+
 git('tag', '-a', tag, '-m', message)
 try {
   git('push', REMOTE, BRANCH, `refs/tags/${tag}`)

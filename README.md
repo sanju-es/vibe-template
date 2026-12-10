@@ -8,7 +8,7 @@ Mi punto de partida para el vibe coding con IA: una plantilla viva que utilizo y
 
 ## Tracker visual del estado
 
-El repositorio incluye `tracker.html`: mi visualizador HTML del estado del proyecto. Se abre en el navegador (Chrome o Edge), le indicas la carpeta y lee su documentación; no sube nada a ningún servidor.
+El repositorio incluye `tracker.html`: mi visualizador HTML del estado del proyecto. Se abre en el navegador (Chrome, Edge o cualquier navegador moderno), le indicas la carpeta y lee su documentación; no sube nada a ningún servidor.
 
 ![Tracker mostrando el estado de la plantilla](assets/tracker.jpg)
 
@@ -18,15 +18,33 @@ Para actualizarlo a la última versión publicada: `node scripts/update-tracker.
 
 ## Cómo se usa esta plantilla
 
-1. **Copia el repositorio** en una carpeta con el nombre del proyecto.
+1. **Copia el repositorio** en una carpeta con el nombre del proyecto, **sin su `.git`**.
 2. **Ábrela con OpenCode.** La plantilla se ejecuta sobre el propio repositorio.
-3. **Escribe `inicializar proyecto`.** Es el único mensaje que acepta mientras `.opencode/bootstrap/state.json` esté en `pending`; cualquier otro devuelve esa misma instrucción.
+3. **Escribe `inicializar proyecto`.** Es el único mensaje que acepta mientras `.opencode/bootstrap/state.json` esté en `pending`; cualquier otro devuelve esa misma instrucción. El asistente comprueba primero los prerequisitos (OpenCode, Node.js 18+, Git y escritura) y la versión publicada. Si falta un requisito, se detiene y te ofrece instalarlo; si hay una versión nueva, te propone actualizar y reiniciar.
 4. **Responde la entrevista**, en cinco bloques: identidad, arquitectura, stack, método de trabajo y agentes. Puedes contestar `defaults` en cualquiera.
 5. **Confirma el plan.** El asistente resume en doce líneas y espera `confirm`.
-6. **Deja que genere.** Reescribe `PROJECT_STATE.md`, `README.md`, `AGENTS.md` y `docs/**`, crea el primer módulo, genera los skills y agentes de tu stack y elimina el arranque.
-7. **Trabaja por módulos:** análisis → propuesta → aprobación → implementación → cierre, según `docs/WORKFLOW.md`.
+6. **Sistema visual (si hay interfaz).** Si el proyecto necesita interfaz y no existe `docs/design-system.md`, el asistente analiza el dominio y te presenta 5 propuestas completas en una vista previa HTML temporal. Eliges una; se guarda en `docs/design-system.md` (máximo 100 líneas) y la vista previa se elimina.
+7. **Skills de seguridad (si hay superficie).** El asistente cruza el catálogo `RedHatProductSecurity/prodsec-skills` con el stack y te propone entre 3 y 4 skills en una tabla. Confirmas cuáles se aplican como puerta previa al despliegue; solo las seleccionadas se incorporan al proyecto.
+8. **Deja que genere.** Reescribe `PROJECT_STATE.md`, `README.md`, `AGENTS.md` y `docs/**`, crea el primer módulo, genera los skills y agentes de tu stack, deja `docs/design-system.md` y las skills de seguridad seleccionadas, y elimina el resto del arranque.
+9. **Trabaja por módulos:** análisis → propuesta → aprobación → implementación → cierre, según `docs/WORKFLOW.md`.
 
-**Requisitos:** OpenCode, Git y Node.js (para los scripts de `scripts/`). Chrome o Edge solo si vas a usar el tracker.
+## Versión de la plantilla
+
+La versión actual está en `VERSION`. Para comprobar si hay una nueva:
+
+```
+node scripts/check-template-version.mjs
+```
+
+Para actualizar antes de iniciar un proyecto:
+
+```
+node scripts/update-template.mjs --to vX.Y.Z --yes
+```
+
+El asistente hace la comprobación al recibir `inicializar proyecto` y te propone actualizar; nunca lo hace solo. Si aceptas, la plantilla se actualiza, la sesión termina y debes cerrar OpenCode, volver a abrir la carpeta y escribir `inicializar proyecto` de nuevo. La actualización no copia el `.git` de la plantilla: si más adelante haces `git init`, el repositorio es nuevo y limpio.
+
+**Requisitos:** OpenCode, Git y Node.js 18+ (para los scripts de `scripts/`). Python 3.x y npm solo si el proyecto tiene interfaz y se ejecuta el módulo visual. Chrome, Edge o cualquier navegador moderno para el tracker y la vista previa. El asistente comprueba los prerequisitos al inicio; si falta uno obligatorio, se detiene y te ofrece instalarlo. No comprueba el stack del proyecto.
 
 ## Licencia
 

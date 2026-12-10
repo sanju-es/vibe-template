@@ -1,12 +1,12 @@
-# Documentation standard — v1.3
+# Documentation standard — v1.4
 
 > **Purpose:** single contract for the form of every `.md` in the repository.
 > **Read when:** writing or reviewing documentation, or when the documentation gate fails.
 > **Canonical for:** file skeletons, table columns, vocabularies, identifier notation and the machine checks.
 > **Do not duplicate:** the process (`WORKFLOW.md`) and the facts themselves.
 
-**Status:** `approved` (2026-11-24)
-**Last update:** 2026-11-24
+**Status:** `approved` (2026-12-10)
+**Last update:** 2026-12-10
 
 One skeleton, one table registry and one vocabulary set apply to every document.
 A rule is either checked by `scripts/check-docs.mjs` or reviewed by the documentation auditor at closure.
@@ -80,6 +80,8 @@ Two sentences, at most 400 characters, no new fact and no identifier created her
 | Contract history | `api-contract.md` | `Date` · `Version` · `Change` · `Scope` | chronological |
 | Contract errors | `api-contract.md` §1 | `HTTP code` · `When` | numeric ascending |
 | Core invariants | `00-core/MODULE.md` §4 | `ID` · `Invariant` · `Source of truth` | ID ascending |
+| Colour tokens | `design-system.md` §2 | `Token` · `Theme` · `Hex` · `Use` | token, then theme |
+| Type scale | `design-system.md` §3 | `Role` · `Family` · `Size / weight / line height` | semantic |
 | Acceptance | `REQUIREMENTS.md` §9 | `FR` · `Criterion` · `Evidence` · `Status` | identifier ascending |
 | Module inventory | `PROJECT_STATE.md` §6 | `#` · `Module` · `State` · `Tag` · `Open items` · `Documentation` | module number ascending |
 | Key-value facts | `PROJECT_STATE.md` §2 | `Key` · `Value` | semantic |
@@ -112,7 +114,7 @@ Two sentences, at most 400 characters, no new fact and no identifier created her
 
 - **R-01 — Global namespaces.** `D-`, `CORE-`, `CR-`, `SEC-` and `DOC-` are unique repository-wide and never qualified.
 - **R-02 — Module namespaces.** `B-`, `FR-`, `BR-`, `NFR-`, `AC-`, `DEF-` and `IMP-` are module-scoped; the bare form is allowed only inside the owning module.
-- **R-03 — Global files qualify.** `PROJECT_STATE.md`, `DECISIONS.md`, `WORKFLOW.md`, `AGENTS.md`, `ARCHITECTURE.md`, `api-contract.md`, `SECURITY-BACKLOG.md` and `DOCUMENTATION-BACKLOG.md` always write the qualified form.
+- **R-03 — Global files qualify.** `PROJECT_STATE.md`, `DECISIONS.md`, `WORKFLOW.md`, `AGENTS.md`, `ARCHITECTURE.md`, `design-system.md`, `api-contract.md`, `SECURITY-BACKLOG.md` and `DOCUMENTATION-BACKLOG.md` always write the qualified form.
 - **R-04 — One meaning per file.** A bare token whose value exists in two modules is forbidden.
 - **R-05 — Link form.** The link text is the qualified identifier and the target is the owning file.
 - **R-06 — Immutability.** An identifier is never renumbered or reused; a replaced decision keeps its identifier.
@@ -126,6 +128,7 @@ Two sentences, at most 400 characters, no new fact and no identifier created her
 - **F-03 — Free block.** Everything that does not fit goes to the last slot, `Module-specific notes`, as `###` subsections.
 - **F-04 — Empty optional slot.** Omit it; write `_not applicable_` only when the absence is informative.
 - **F-05 — Free headings.** `AGENTS.md` carries the H1, the four front-block keys and `**Last update:**`; its `##` headings are free and unnumbered.
+- **F-06 — Design system length.** `design-system.md` stays at or under 100 lines; the detail of a component goes to the module `TECHNICAL.md`.
 
 ### 7.1 File registry
 
@@ -135,6 +138,7 @@ Two sentences, at most 400 characters, no new fact and no identifier created her
 | `WORKFLOW.md` | `# WORKFLOW.md — way of working` | 1 Incremental development · 2 Per-module cycle · 3 Module states and life cycle · 4 Change management · 5 Version control and commits · 6 Documentation honesty · 7 Documentation maintenance |
 | `DECISIONS.md` | `# DECISIONS.md` | 1 Approved decisions · 2 Adopted by default · 3 Conditioning design requirements · 4 Open questions · 5 Decision change history |
 | `ARCHITECTURE.md` | `# ARCHITECTURE.md` | 1 General architecture · 2 Code organization · 3 Frontend ↔ backend communication · 4 Database · 5 Global data model · 6 General conventions · 7 Repository organization · 8 Non-functional requirements · 9 Data classification and retention · 10 Testing strategy |
+| `design-system.md` | `# DESIGN-SYSTEM.md` | 1 Visual direction · 2 Colour tokens · 3 Typography · 4 Space, radius and elevation · 5 Base components · 6 Forbidden antipatterns · 7 Change rule (≤100 lines); **Status:** `approved` (YYYY-MM-DD) |
 | `api-contract.md` | `# <Project> API contract — vX.Y` | 1 Cross-cutting conventions · 2 Permission model · 3+ one slot per module area · last two: `Records pending in future versions`, `Contract change history` |
 | `SECURITY-BACKLOG.md` | `# SECURITY-BACKLOG.md` | 1 Baseline already implemented · 2+ one `## SEC-NN — Title` per entry · last: `Not proposed (with rationale)` |
 | `DOCUMENTATION-BACKLOG.md` | `# DOCUMENTATION-BACKLOG.md` | 1 Entries · 2 States · 3 Types |
@@ -167,11 +171,13 @@ A plan in `docs/plans/` carries `**Status:**` with a V-05 token, `**Decision:**`
 | Requirements | requirements, rules, flows, validations | `REQUIREMENTS.md` |
 | Requirements | non-functional targets | `ARCHITECTURE.md` §8 |
 | Design | architecture, conventions, data model | `ARCHITECTURE.md` |
+| Design | design system and tokens | `design-system.md` |
 | Design | decisions and alternatives | `DECISIONS.md` |
 | Design | wire contract | `api-contract.md` |
 | Planning | roadmap, states, credentials | `PROJECT_STATE.md` |
 | Implementation | work log and pending work | `CHANGELOG.md`, `BACKLOG.md` |
 | Verification | test strategy and evidence | `ARCHITECTURE.md` §10, `REQUIREMENTS.md` §9 |
+| Verification | pre-deployment security gate | `WORKFLOW.md` §5 |
 | Release | release notes and tags | `RELEASES.md`, `WORKFLOW.md` §5 |
 | Security | baseline and gaps | `SECURITY-BACKLOG.md` |
 | Maintenance | reopening and change management | `WORKFLOW.md` §3–4 |
@@ -189,8 +195,8 @@ The document stays readable as a document; machine needs are met with stable mar
 - **AG-06 — Deterministic anchors.** Heading text avoids punctuation variants so the anchor stays computable.
 - **AG-07 — Tables for facts, prose for reasons.** No table row without a stable key column.
 - **AG-08 — Explicit absence.** `not recorded` or `pending (owner)`; never blank.
-- **AG-09 — Bounded onboarding.** A task reads at most three files and never another module.
-- **AG-10 — Where does this fact go?** A capability → `REQUIREMENTS.md`; how something is implemented → `TECHNICAL.md`; a convention → `ARCHITECTURE.md` §6; a decision → `DECISIONS.md`; a wire change → `api-contract.md`; a date → `CHANGELOG.md`; pending work → `BACKLOG.md`; a security gap → `SECURITY-BACKLOG.md`; a documentation inconsistency → `DOCUMENTATION-BACKLOG.md`; a release → `RELEASES.md`; a term → `GLOSSARY.md`; the global state → `PROJECT_STATE.md`.
+- **AG-09 — Bounded onboarding.** A task reads at most three files and never another module; an interface task adds `design-system.md` and nothing else.
+- **AG-10 — Where does this fact go?** A capability → `REQUIREMENTS.md`; how something is implemented → `TECHNICAL.md`; a convention → `ARCHITECTURE.md` §6; a design token, a type pairing or a base component → `design-system.md`; a decision → `DECISIONS.md`; a wire change → `api-contract.md`; a date → `CHANGELOG.md`; pending work → `BACKLOG.md`; a security gap → `SECURITY-BACKLOG.md`; a documentation inconsistency → `DOCUMENTATION-BACKLOG.md`; a release → `RELEASES.md`; a term → `GLOSSARY.md`; the global state → `PROJECT_STATE.md`.
 - **AG-11 — Citable rules.** A finding cites the rule identifier.
 
 ## 10. Enforcement
@@ -211,15 +217,16 @@ The document stays readable as a document; machine needs are met with stable mar
 | E-10 | `**Last update:**` is a `YYYY-MM-DD` date | G-16 | must |
 | E-11 | line 1 of `PROJECT_STATE.md` is the recorded control comment | G-21 | must |
 | E-12 | no `####` heading, no second separator, and none in `AGENTS.md` | G-13, G-14 | must |
-| E-13 | a relative link targets a document outside the documentation scope of §1 | G-01, G-18 | must |
+| E-13 | no relative link targets a document outside the documentation scope of §1 | G-01, G-18 | must |
+| E-14 | `design-system.md` stays at or under 100 lines | F-06 | must |
 
-**Scope.** E-02 skips `CHANGELOG.md` and `docs/plans/*`. E-04 and E-06 skip an annex. E-07 reads `docs/modules/*`. The gate reads `docs/**` and the root files of §7.1 only: a root document outside the registry is never opened, never checked and never reachable.
+**Scope.** E-02 skips `CHANGELOG.md` and `docs/plans/*`. E-04 and E-06 skip an annex. E-07 reads `docs/modules/*`. E-14 reads `design-system.md` when it exists. The gate reads `docs/**` and the root files of §7.1 only: a root document outside the registry is never opened, never checked and never reachable.
 
 **Remediation loop.** Script first, auditor second. Structure before meaning: a semantic review on top of a broken structure produces findings that the next fix invalidates.
 
 ## 11. Migration
 
-_not applicable_ — a new project starts with this standard at v1.3.
+_not applicable_ — a new project starts with this standard at v1.4.
 
 ## 12. Governance
 
@@ -236,3 +243,4 @@ _not applicable_ — a new project starts with this standard at v1.3.
 | 2026-11-16 | v1.1 | The scope is the file registry: a root document outside it leaves the standard and the gate. New check E-13 rejects a link to a document outside the scope. |
 | 2026-11-16 | v1.2 | Traceability of the enforcement table: the control comment becomes G-21, E-07 cites its skeletons, E-12 covers `AGENTS.md` and E-03 states where an H1 row exists. `L` joins the identifier prefixes and G-04 exempts the fixed control comment. |
 | 2026-11-24 | v1.3 | The annex is defined as `docs/modules/<NN>-<slug>/ASSETS/*.md`; E-04 and E-06 skip it and E-02 no longer skips it. A root `.html` tool leaves the standard. |
+| 2026-12-10 | v1.4 | Added `design-system.md` to the file registry and the token tables to the table registry; added `F-06` and `E-14` for its 100-line limit; added the pre-deployment security gate to the lifecycle; an interface task may read the design system in addition to its three onboarding files. |

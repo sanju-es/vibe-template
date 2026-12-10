@@ -18,6 +18,13 @@ under the ISC license; the Inter typeface under the SIL Open Font License 1.1.
 The full text and the copyright line of each component are published in its
 upstream repository.
 
+## Selected security skills
+
+None recorded in the starting point. When the security module selects one or more
+skills from `RedHatProductSecurity/prodsec-skills`, the initialization replaces
+this section with their names, the pinned source commit, the license of each skill
+and the upstream repository. The full license text lives upstream.
+
 ## Note on the compiled artifact
 
 `tracker.html` was produced by a bundler configured to drop legal comments, so

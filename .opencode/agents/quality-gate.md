@@ -1,7 +1,7 @@
 ---
 description: Closure gate. Checks code, tests, API contract, migrations, documentation and interface consistency before a module moves to Implemented or Tested, or before a task commit or tag. Read-only by default; edit only when explicitly instructed.
 mode: subagent
-steps: 14
+steps: 20
 permissions:
   - action: edit
     resource: "*"
@@ -63,6 +63,13 @@ Input: the module or task being closed and the list of changed files.
 
 - `node scripts/check-identity.mjs` reports zero findings.
 - Every commit of the task uses the identity agreed at initialization.
+
+### H. Selected security skills
+
+- Run only the prodsec skills recorded as selected in `DECISIONS.md`.
+- Before every deployment and every release, run all of them; at a module closure, run the ones whose scope the change touches.
+- Report PASS / FAIL / NOT VERIFIED with the command or `file:line` evidence.
+- A blocking finding stops the closure or the release.
 
 ## Rules
 

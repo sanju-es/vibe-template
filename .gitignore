@@ -32,3 +32,6 @@ desktop.ini
 # Local scratch files — never committed
 *.tmp
 scratch.*
+
+# Temporary visual preview — deleted after the owner's choice
+.tmp-ui-preview.html

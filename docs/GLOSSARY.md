@@ -5,7 +5,7 @@
 > **Canonical for:** terms and their canonical spelling.
 > **Do not duplicate:** the definitions owned by a module (`REQUIREMENTS.md`).
 
-**Last update:** 2026-11-16
+**Last update:** 2026-12-10
 
 The glossary arbitrates any naming conflict: a document uses the canonical term
 and never a synonym.
@@ -16,6 +16,6 @@ and never a synonym.
 
 | Term | Definition | Canonical name (wire / DB / UI) |
 |---|---|---|
-| module | a functional area developed and closed as one unit | `module` / — / `Module` |
 | core | the permanent container of shared platform work | `core` / — / `Core` |
+| module | a functional area developed and closed as one unit | `module` / — / `Module` |
 | record | one stored entity of a module | `record` / `<table>` / `Record` |

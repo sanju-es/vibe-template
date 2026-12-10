@@ -5,10 +5,17 @@
 > **Canonical for:** the copy procedure and the trigger phrase.
 > **Do not duplicate:** the initialization protocol (`.opencode/skills/bootstrap-wizard/SKILL.md`).
 
-**Last update:** 2026-11-16
+**Last update:** 2026-12-10
 
 This folder is a starting point, not a project. It is deleted automatically once
 the guided initialization completes.
+
+## Requirements
+
+OpenCode, Git and Node.js 18+ for the scripts. Python 3.x and npm only when the
+visual system module runs; a modern browser for the preview and the tracker. The
+wizard checks the local prerequisites first and offers to install a missing
+required tool. The project stack is not checked.
 
 ## Procedure
 
@@ -25,8 +32,19 @@ the guided initialization completes.
    ```
 
    `initialize project` and the other declared equivalents work as well.
-5. Answer the five question blocks. Each block allows `defaults`.
-6. Review the plan and answer `confirm`.
+5. The wizard checks the local prerequisites and the published version. A missing
+   required tool stops the run; a newer version is proposed, never forced. If you
+   accept the update, the starting files are replaced, `.git`, `.env*`, `data/`,
+   extra files and `state.json` are preserved, and the session ends: reopen
+   OpenCode and send the trigger again.
+6. Answer the five question blocks. Each block allows `defaults`.
+7. Review the plan and answer `confirm`.
+8. If the project has an interface and `docs/design-system.md` does not exist,
+   choose one of five visual systems in the temporary preview. The chosen system
+   is written to `docs/design-system.md`; the preview and the temporary skill are
+   removed.
+9. Review the three or four `prodsec-skills` proposed for the stack and confirm
+   the selection; only the selected skills become the pre-deployment gate.
 
 Any other first message receives a single line asking for the trigger. The
 bootstrap agent enforces this through `opencode.json` (`default_agent`), the
@@ -39,15 +57,23 @@ bootstrap agent enforces this through `opencode.json` (`default_agent`), the
   standard and its machine checks.
 - The module 0 container and the first functional module folder.
 - Project agents and skills derived from the chosen stack.
-- `scripts/check-docs.mjs` as the documentation gate.
+- `docs/design-system.md` when the visual module ran, and the selected
+  `prodsec-skills` plus the pre-deployment gate when the owner selected any.
+- `scripts/check-docs.mjs` and `scripts/check-identity.mjs` as the project gates.
 - `tracker.html` in the root: the visual reader of the project documentation,
-  opened in Chrome or Edge after picking the project folder.
+  opened in Chrome, Edge or any modern browser after picking the project folder.
 - The control comment on line 1 of `PROJECT_STATE.md`.
 
 ## What it removes
 
 `.opencode/bootstrap/`, the bootstrap agent, the bootstrap skill, the two
-initialization commands and `scripts/sanitize-check.mjs`. The removal invalidates
-the agent that runs the session, so it happens inside the final shell invocation
-and the handover report is the only thing that follows. The second pass proves the
-removal before the handover.
+initialization commands and `modo-editar`, `scripts/sanitize-check.mjs`,
+`scripts/release-version.mjs`, `scripts/check-prerequisites.mjs`,
+`scripts/check-template-version.mjs`, `scripts/update-template.mjs`, `VERSION`,
+the temporary visual preview and its skill, and `assets/tracker.jpg` when the
+project summary does not use it. The update never copies the clone `.git`: a
+later `git init` starts a fresh repository.
+
+The removal invalidates the agent that runs the session, so it happens inside the
+final shell invocation and the handover report is the only thing that follows. The
+second pass proves the removal before the handover.
