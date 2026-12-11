@@ -5,7 +5,7 @@
 > **Canonical for:** the copy procedure and the trigger phrase.
 > **Do not duplicate:** the initialization protocol (`.opencode/skills/bootstrap-wizard/SKILL.md`).
 
-**Last update:** 2026-12-10
+**Last update:** 2026-12-11
 
 This folder is a starting point, not a project. It is deleted automatically once
 the guided initialization completes.
@@ -40,9 +40,9 @@ required tool. The project stack is not checked.
 6. Answer the five question blocks. Each block allows `defaults`.
 7. Review the plan and answer `confirm`.
 8. If the project has an interface and `docs/design-system.md` does not exist,
-   choose one of five visual systems in the temporary preview. The chosen system
-   is written to `docs/design-system.md`; the preview and the temporary skill are
-   removed.
+   choose one of fifteen visual systems in the temporary preview. The chosen
+   system is written to `docs/design-system.md`; the preview and the temporary
+   skill are removed.
 9. Review the three or four `prodsec-skills` proposed for the stack and confirm
    the selection; only the selected skills become the pre-deployment gate.
 

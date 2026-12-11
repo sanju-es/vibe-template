@@ -109,4 +109,4 @@ mode. The mode lasts the session and never writes to `state.json`.
    continue without it. An accepted version update is also the last tool
    interaction of that run: run the update, write the handover and stop.
 9. The visual and security stages wait for the owner's explicit answer. There is
-   no default for the five proposals or for the selected skills.
+   no default for the fifteen proposals or for the selected skills.

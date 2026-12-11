@@ -5,7 +5,7 @@
 > **Canonical for:** the per-module cycle, the module life cycle, change management, versioning and documentation maintenance.
 > **Do not duplicate:** the form (`DOC-STANDARD.md`) and the decisions (`DECISIONS.md`).
 
-**Last update:** 2026-12-10
+**Last update:** 2026-12-11
 
 The workflow is a cycle of approved increments: nothing is implemented before a
 proposal exists and nothing is claimed without evidence.
@@ -20,7 +20,7 @@ proposal exists and nothing is claimed without evidence.
 
 ## 2. Per-module cycle
 
-1. **Analysis** — goal, screens or components, user actions, data, operations, endpoints, entities, business rules, validations, permissions, dependencies. Missing information is asked for, never invented. If the module introduces the first interface and `docs/design-system.md` does not exist, the design freeze runs before the proposal: five proposals, a temporary preview, the owner's choice and a frozen `docs/design-system.md`. Approval moves the module to `Implementation proposal`.
+1. **Analysis** — goal, screens or components, user actions, data, operations, endpoints, entities, business rules, validations, permissions, dependencies. Missing information is asked for, never invented. If the module introduces the first interface and `docs/design-system.md` does not exist, the design freeze runs before the proposal: fifteen proposals, a temporary preview, the owner's choice and a frozen `docs/design-system.md`. Approval moves the module to `Implementation proposal`.
 2. **Implementation proposal** — what is built, how it behaves, backend changes, frontend changes, database changes, reusable components and planned tests. **Approval is required** and no implementation code exists in this state.
 3. **Implementation** — backend, endpoints, UI connected to the real API, validations and the loading, success, empty and error states. Conventions and reuse are respected and other modules are not touched. The interface uses the tokens of `docs/design-system.md`; a new visual pattern is a change of the design system, not a module decision. Approval of the proposal moves the state to `In development`; the API contract is updated before or at the same time as the code.
 4. **Closure** — the module ends when the criteria are met and the documentation matches the code. The summary reports features, files, endpoints, database changes, tests and open problems, and the owner decides.

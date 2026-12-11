@@ -139,16 +139,18 @@ file exists, skip to Stage 4 and use it.
    temporarily. Install it in a temporary location or in
    `.opencode/skills/ui-ux-pro-max/`; never add it to `opencode.json`; remove it
    after the freeze.
-3. Analyse the project domain and the first module. Generate five complete visual
+3. Analyse the project domain and the first module. Generate fifteen complete visual
    systems: name, tone, full HEX palette (background, surface, primary, accent,
    text, success, warning, danger, info, border, muted) and a heading/body type
-   pair. If the interface needs a dark theme, define both themes. Each proposal
-   states the contrast for body text and interface elements.
+   pair. The fifteen must be genuinely distinct: different style families, not
+   fifteen variants of one look. If the interface needs a dark theme, define both
+   themes. Each proposal states the contrast for body text and interface elements.
 4. Build `.tmp-ui-preview.html` in the repository root: one self-contained file,
-   inline CSS and JavaScript, five tabs or toggles, and a representative mockup
-   with navbar, cards, primary and secondary buttons (default, hover, focus,
-   disabled), a form (label, input, select, error, helper), status badges and the
-   real type hierarchy. Fonts may use a Google Fonts link with a system fallback.
+   inline CSS and JavaScript, a selector with fifteen entries (tabs, a list or a
+   grid) and a representative mockup with navbar, cards, primary and secondary
+   buttons (default, hover, focus, disabled), a form (label, input, select, error,
+   helper), status badges and the real type hierarchy. The mockup updates for the
+   selected proposal. Fonts may use a Google Fonts link with a system fallback.
    Do not use project assets or a build step.
 5. Tell the owner the local path and ask them to open it in the browser. Wait for
    the choice; there is no default.
@@ -241,7 +243,7 @@ Then finish the content:
 
 - Include the versioning and artifact-language choices of block D in `D-01…D-NN`.
 - Include the visual system and the selected security skills in `D-01…D-NN` when
-  they exist; never record the five rejected proposals.
+  they exist; never record the fifteen rejected proposals.
 - `docs/design-system.md`: keep it at or under 100 lines, set its `**Status:**`
   to `approved` with the initialization date in parentheses and its
   `**Last update:**` to the initialization date, link it from
@@ -261,7 +263,7 @@ Then finish the content:
 - The selected `prodsec-skills` stay in `.opencode/skills/prodsec-*` and are
   listed in `THIRD-PARTY-NOTICES.md`; the rest of the catalogue is never copied.
 - `README.md` is usage information only: no prerequisites check, no version
-  check, no five proposals and no security catalogue.
+  check, no fifteen proposals and no security catalogue.
 - Record the commit identity as a decision: it is configured per repository in
   `.git/config`. Never transcribe the address into `DECISIONS.md`,
   `PROJECT_STATE.md` or any other document.
